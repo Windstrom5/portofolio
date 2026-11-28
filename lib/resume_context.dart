@@ -112,12 +112,6 @@ const String resumeContext = """
     - Reference:
       https://github.com/Windstrom5/nihonGO
 
-  4. Fatebound Quest (Work In Progress)
-    - Unreal Engine 5 Roguelike Game
-    - Dynamic dice and tile-based systems
-    - D&D inspired mechanics
-    - Currently in active development (WIP)
-
   ════════════════════
   GITHUB (REFERENCE ONLY)
   ════════════════════
