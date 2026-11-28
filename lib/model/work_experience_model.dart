@@ -20,6 +20,19 @@ class WorkExperienceModel {
 
 final List<WorkExperienceModel> allWorkExperiences = [
   WorkExperienceModel(
+    title: 'Tech Engineer',
+    company: 'Kyou Hobby Shop',
+    location: 'Indonesia',
+    period: 'Nov 2026 - Present',
+    points: [
+      'Ship features and fixes for the Kyou Hobby Shop Android (Kotlin, Jetpack Compose) and iOS (Swift, SwiftUI) apps.',
+      'Build backend services in Go and Laravel for orders, payments and transactional push notifications.',
+      'Improve internal team tools and dashboards used by operations and purchasing.',
+      'Take work from ticket to merge request with automated tests and code review.',
+    ],
+    techStack: ['Kotlin', 'Jetpack Compose', 'Swift', 'Go', 'Laravel', 'MySQL', 'Docker'],
+  ),
+  WorkExperienceModel(
     title: 'Backend Programmer (Intern)',
     company: 'RSU Mitra Paramedika Yogyakarta',
     location: 'Yogyakarta, Indonesia',

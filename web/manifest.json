@@ -1,12 +1,12 @@
 {
-    "name": "project_test",
-    "short_name": "project_test",
+    "name": "Angga Nugraha Portfolio",
+    "short_name": "Windstrom5",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#282a36",
+    "theme_color": "#282a36",
+    "description": "Portfolio of Angga Nugraha, Tech Engineer at Kyou Hobby Shop.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

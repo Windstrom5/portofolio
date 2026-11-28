@@ -361,7 +361,7 @@ class ResumePdf {
                   ),
                   pw.SizedBox(height: 4),
                   pw.Text(
-                    'FULL STACK DEVELOPER // BACKEND FOCUSED',
+                    'TECH ENGINEER @ KYOU HOBBY SHOP // FULL STACK',
                     style: pw.TextStyle(
                       fontSize: 10,
                       fontWeight: pw.FontWeight.bold,
@@ -483,8 +483,8 @@ class ResumePdf {
             _buildAnchor('summary'),
             _sectionHeader('PROFESSIONAL_SUMMARY', accentPink),
             pw.Text(
-              'Full Stack Developer with strong expertise in backend development and system integration. '
-              'Experienced in building real-world applications in healthcare (SIMRS) and energy sectors using Laravel, Kotlin, '
+              'Tech Engineer at Kyou Hobby Shop and Full Stack Developer with strong expertise in backend development and system integration. '
+              'Ships Android, iOS and Go/Laravel backend features for a live e-commerce platform, with earlier real-world work in healthcare (SIMRS) and energy using Laravel, Kotlin, '
               'Flutter, and Vue.js. Able to translate business needs into scalable and efficient technical solutions. '
               'Eager to grow and contribute through continuous learning and hands-on development.',
               style: pw.TextStyle(
@@ -678,7 +678,7 @@ class ResumePdf {
                     borderRadius: pw.BorderRadius.circular(2),
                   ),
                   child: pw.Text(
-                    'FULL STACK DEVELOPER',
+                    'TECH ENGINEER // FULL STACK',
                     style: pw.TextStyle(
                       fontSize: 10,
                       color: PdfColors.white,
@@ -805,7 +805,7 @@ class ResumePdf {
               ],
             ),
             child: pw.Text(
-              'Full Stack Developer with strong expertise in backend development and system integration. Experienced in building real-world applications in healthcare (SIMRS) and energy sectors using Laravel, Kotlin, Flutter, and Vue.js. Able to translate business needs into scalable and efficient technical solutions. Eager to grow and contribute through continuous learning and hands-on development.',
+              'Tech Engineer at Kyou Hobby Shop and Full Stack Developer with strong expertise in backend development and system integration. Ships Android, iOS and Go/Laravel backend features for a live e-commerce platform, with earlier real-world work in healthcare (SIMRS) and energy using Laravel, Kotlin, Flutter, and Vue.js. Able to translate business needs into scalable and efficient technical solutions. Eager to grow and contribute through continuous learning and hands-on development.',
               textAlign: pw.TextAlign.justify,
               style: pw.TextStyle(
                   fontSize: 10, color: textSecondary, lineSpacing: 1.6),
@@ -1544,7 +1544,7 @@ class ResumePdf {
                       pw.Container(width: 40, height: 1.5, color: accentPink),
                       pw.SizedBox(width: 10),
                       pw.Text(
-                        'FULL STACK DEVELOPER // ARCHITECT',
+                        'TECH ENGINEER @ KYOU HOBBY SHOP // FULL STACK',
                         style: pw.TextStyle(
                           fontSize: 10,
                           fontWeight: pw.FontWeight.bold,
@@ -1668,7 +1668,7 @@ class ResumePdf {
             ),
             pw.SizedBox(height: 8),
             pw.Text(
-              'Full Stack Developer with strong expertise in backend development and system integration. Experienced in building real-world applications in healthcare (SIMRS) and energy sectors using Laravel, Kotlin, Flutter, and Vue.js. Able to translate business needs into scalable and efficient technical solutions. Eager to grow and contribute through continuous learning and hands-on development.',
+              'Tech Engineer at Kyou Hobby Shop and Full Stack Developer with strong expertise in backend development and system integration. Ships Android, iOS and Go/Laravel backend features for a live e-commerce platform, with earlier real-world work in healthcare (SIMRS) and energy using Laravel, Kotlin, Flutter, and Vue.js. Able to translate business needs into scalable and efficient technical solutions. Eager to grow and contribute through continuous learning and hands-on development.',
               style: pw.TextStyle(
                   fontSize: 9.5, color: textSecondary, lineSpacing: 1.6),
               textAlign: pw.TextAlign.justify,
@@ -2206,7 +2206,7 @@ class ResumePdf {
       pw.SizedBox(height: 5),
       pw.Center(
         child: pw.Text(
-          'Full Stack Developer (Backend Focused)',
+          'Tech Engineer at Kyou Hobby Shop | Full Stack Developer (Backend Focused)',
           style: pw.TextStyle(
             fontSize: 12,
             fontWeight: pw.FontWeight.bold,
@@ -2230,7 +2230,7 @@ class ResumePdf {
       _atsSectionHeader('PROFESSIONAL SUMMARY', textPrimary),
       pw.Paragraph(
         text:
-            'Detail-oriented Full Stack Developer with strong experience in backend architectures, REST APIs, and mobile applications. Proficient in Laravel, Kotlin, Vue.js, and Flutter. Proven ability to deliver production-grade systems in healthcare (SIMRS inpatient module) and corporate attendance management. Highly capable of collaborating in agile environments, maintaining clean codebases, and optimizing databases for performance and reliability.',
+            'Detail-oriented Tech Engineer at Kyou Hobby Shop with strong experience in backend architectures, REST APIs, and mobile applications. Builds Android (Kotlin, Jetpack Compose), iOS (Swift) and Go/Laravel services for a live e-commerce platform. Proficient in Laravel, Kotlin, Go, Vue.js, and Flutter. Proven ability to deliver production-grade systems in healthcare (SIMRS inpatient module) and corporate attendance management. Highly capable of collaborating in agile environments, maintaining clean codebases, and optimizing databases for performance and reliability.',
         style: pw.TextStyle(fontSize: 9.5, color: textSecondary, lineSpacing: 1.4),
       ),
       pw.SizedBox(height: 10),

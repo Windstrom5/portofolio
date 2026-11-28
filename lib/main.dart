@@ -126,12 +126,14 @@ class WindowInstance {
   final String title;
   Offset position;
   bool isMaximized;
+  bool isMinimized;
 
   WindowInstance({
     required this.id,
     required this.title,
     this.position = const Offset(100, 100),
     this.isMaximized = false,
+    this.isMinimized = false,
   });
 }
 
@@ -1130,85 +1132,99 @@ class _HomePageState extends State<HomePage> {
     required String title,
     required int windowId,
     required Function(Offset) onDrag,
+    bool isMaximized = false,
+    bool canResize = true,
   }) {
-      return Container(
-        width: 1000.w,
-        height: 650.h,
-        decoration: BoxDecoration(
-          color: const Color(0xFF1E1E1E), // Terminal/Window Dark BG
-          borderRadius: BorderRadius.circular(8.r),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.5),
-              blurRadius: 20,
-              spreadRadius: 5,
-            ),
-          ],
-          border: Border.all(color: const Color(0xFF44475a), width: 1),
-        ),
-        child: Column(
-          children: [
-            // --- Title Bar ---
-            GestureDetector(
-              onPanUpdate: (details) => onDrag(details.delta),
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1E1E), // Terminal/Window Dark BG
+        borderRadius: BorderRadius.circular(isMaximized ? 6 : 8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.5),
+            blurRadius: 20,
+            spreadRadius: 5,
+          ),
+        ],
+        border: Border.all(color: const Color(0xFF44475a), width: 1),
+      ),
+      child: Column(
+        children: [
+          // --- Title Bar ---
+          GestureDetector(
+            onPanUpdate: (details) => onDrag(details.delta),
+            onDoubleTap: canResize ? () => _toggleMaximize(windowId) : null,
+            child: MouseRegion(
+              cursor: isMaximized
+                  ? SystemMouseCursors.basic
+                  : SystemMouseCursors.move,
               child: Container(
-                height: 35.h,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF282a36),
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF282a36),
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(8.r),
-                    topRight: Radius.circular(8.r),
+                    topLeft: Radius.circular(8),
+                    topRight: Radius.circular(8),
                   ),
-                  border:
-                      Border(bottom: BorderSide(color: const Color(0xFF44475a))),
+                  border: Border(bottom: BorderSide(color: Color(0xFF44475a))),
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
                   children: [
-                    // Traffic Lights
-                    Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            _removeWindow(windowId);
-                          },
-                          child: CircleAvatar(
-                              radius: 6.r,
-                              backgroundColor: const Color(0xFFFF5555)), // Close
-                        ),
-                        SizedBox(width: 8.w),
-                        CircleAvatar(
-                            radius: 6.r,
-                            backgroundColor: const Color(0xFFF1FA8C)), // Minimize
-                        SizedBox(width: 8.w),
-                        CircleAvatar(
-                            radius: 6.r,
-                            backgroundColor: const Color(0xFF50FA7B)), // Maximize
-                      ],
+                    // Traffic lights: every one of them does something.
+                    _WindowControl(
+                      color: const Color(0xFFFF5555),
+                      icon: Icons.close,
+                      tooltip: "Close",
+                      onTap: () => _removeWindow(windowId),
                     ),
+                    _WindowControl(
+                      color: const Color(0xFFF1FA8C),
+                      icon: Icons.remove,
+                      tooltip: "Minimize (reopen from the dock)",
+                      onTap: () => _minimizeWindow(windowId),
+                    ),
+                    if (canResize)
+                      _WindowControl(
+                        color: const Color(0xFF50FA7B),
+                        icon: isMaximized
+                            ? Icons.close_fullscreen
+                            : Icons.open_in_full,
+                        tooltip: isMaximized ? "Restore" : "Maximize",
+                        onTap: () => _toggleMaximize(windowId),
+                      ),
                     Expanded(
                       child: Center(
                         child: Text(
-                          "user@windstrom5: ~/$title",
-                          style: TextStyle(color: Colors.grey, fontSize: 14.sp),
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFCFD3DC),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
+                    // Balances the controls so the title stays centred.
+                    SizedBox(width: canResize ? 96 : 64),
                   ],
                 ),
               ),
             ),
-            // --- Content ---
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(8.r),
-                  bottomRight: Radius.circular(8.r),
-                ),
-                child: child,
+          ),
+          // --- Content ---
+          Expanded(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(8),
+                bottomRight: Radius.circular(8),
               ),
+              child: child,
             ),
-          ],
+          ),
+        ],
       ),
     );
   }
@@ -1272,7 +1288,7 @@ class _HomePageState extends State<HomePage> {
                             fontSize: 18.sp)),
                     SizedBox(height: 5.h),
                     Text(
-                      "Hello, I'm Angga Nugraha.\nFull Stack Developer based in Yogyakarta.\nBackend focused, always learning.",
+                      "Hello, I'm Angga Nugraha.\nTech Engineer at Kyou Hobby Shop, based in Yogyakarta.\nFull stack, backend focused, always learning.",
                       style: whiteStyle.copyWith(height: 1.5),
                     ),
                     SizedBox(height: 15.h),
@@ -1286,131 +1302,15 @@ class _HomePageState extends State<HomePage> {
                       spacing: 10,
                       children: [
                         _termSkill("Kotlin", Colors.purple),
-                        _termSkill("Vue.js", Colors.green),
+                        _termSkill("Go", Colors.cyan),
+                        _termSkill("Swift", Colors.deepOrange),
                         _termSkill("Laravel", Colors.red),
-                        _termSkill("Java", Colors.orange),
+                        _termSkill("Flutter", Colors.lightBlue),
+                        _termSkill("Vue.js", Colors.green),
                       ],
                     ),
                     SizedBox(height: 15.h),
-                    Wrap(
-                      spacing: 15.w,
-                      runSpacing: 10.h,
-                      children: [
-                        ElevatedButton.icon(
-                          onPressed: () async {
-                            final pdfBytes = await ResumePdf().generate(
-                              projects: allProjects,
-                              experiences: allWorkExperiences,
-                              education: allEducation,
-                              achievements: allAchievements,
-                              themeType: 'midnight',
-                            );
-                            ResumePdf.downloadPdfWeb(
-                                pdfBytes, 'resume_angga.pdf');
-                          },
-                          icon: const Icon(Icons.download, size: 16),
-                          label: const Text("apt-get install resume.pdf"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green.shade800,
-                            foregroundColor: Colors.white,
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 10.w, vertical: 15.h),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4)),
-                          ),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: () async {
-                            final pdfBytes = await ResumePdf().generate(
-                              projects: allProjects,
-                              experiences: allWorkExperiences,
-                              education: allEducation,
-                              achievements: allAchievements,
-                              themeType: 'elegant',
-                            );
-                            ResumePdf.downloadPdfWeb(
-                                pdfBytes, 'resume_angga_elegant.pdf');
-                          },
-                          icon: const Icon(Icons.business_center, size: 16),
-                          label: const Text(
-                              "apt-get install resume.pdf --elegant"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1A365D), // Navy
-                            foregroundColor:
-                                const Color(0xFFFCFBF9), // Off-white
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 10.w, vertical: 15.h),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4)),
-                          ),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: () async {
-                            final pdfBytes = await ResumePdf().generate(
-                              projects: allProjects,
-                              experiences: allWorkExperiences,
-                              education: allEducation,
-                              achievements: allAchievements,
-                              themeType: 'executive_zen',
-                            );
-                            ResumePdf.downloadPdfWeb(
-                                pdfBytes, 'resume_angga_pro.pdf');
-                          },
-                          icon: const Icon(Icons.stars, size: 16),
-                          label: const Text("apt-get install resume.pdf --pro"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFC5A059), // Gold
-                            foregroundColor: Colors.white,
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 10.w, vertical: 15.h),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4)),
-                          ),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: () async {
-                            final pdfBytes = await ResumePdf().generate(
-                              projects: allProjects,
-                              experiences: allWorkExperiences,
-                              education: allEducation,
-                              achievements: allAchievements,
-                              themeType: 'ats',
-                            );
-                            ResumePdf.downloadPdfWeb(
-                                pdfBytes, 'resume_angga_ats.pdf');
-                          },
-                          icon: const Icon(Icons.description, size: 16),
-                          label: const Text("apt-get install resume.pdf --ats"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF374151), // Dark Slate/Charcoal
-                            foregroundColor: Colors.white,
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 10.w, vertical: 15.h),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4)),
-                          ),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: () async {
-                            final pdfBytes = await PortfolioPdf().generate(
-                              projects: allProjects,
-                            );
-                            PortfolioPdf.downloadPdfWeb(
-                                pdfBytes, 'portfolio_angga.pdf');
-                          },
-                          icon: const Icon(Icons.work, size: 16),
-                          label: const Text("apt-get install portfolio.pdf"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0F172A), // Deep Slate
-                            foregroundColor: Colors.white,
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 10.w, vertical: 15.h),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4)),
-                          ),
-                        ),
-                      ],
-                    ),
+                    _buildCvActions(),
                   ],
                 ),
               ),
@@ -1449,6 +1349,148 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  bool _isGeneratingPdf = false;
+
+  Future<void> _downloadResume(String themeType, String fileName) async {
+    if (_isGeneratingPdf) return;
+    setState(() => _isGeneratingPdf = true);
+    try {
+      final pdfBytes = themeType == 'portfolio'
+          ? await PortfolioPdf().generate(projects: allProjects)
+          : await ResumePdf().generate(
+              projects: allProjects,
+              experiences: allWorkExperiences,
+              education: allEducation,
+              achievements: allAchievements,
+              themeType: themeType,
+            );
+      if (themeType == 'portfolio') {
+        PortfolioPdf.downloadPdfWeb(pdfBytes, fileName);
+      } else {
+        ResumePdf.downloadPdfWeb(pdfBytes, fileName);
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Downloaded $fileName")),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text("Couldn't create the PDF. Please try again.")),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isGeneratingPdf = false);
+    }
+  }
+
+  /// One clear primary action (download CV), the other formats grouped in a
+  /// menu, and quick links to experience and contact.
+  Widget _buildCvActions() {
+    const formats = [
+      ('elegant', 'resume_angga_elegant.pdf', 'CV, elegant layout',
+          Icons.business_center),
+      ('executive_zen', 'resume_angga_pro.pdf', 'CV, professional layout',
+          Icons.stars),
+      ('ats', 'resume_angga_ats.pdf', 'CV, ATS-friendly (plain text)',
+          Icons.description),
+      ('portfolio', 'portfolio_angga.pdf', 'Project portfolio',
+          Icons.work),
+    ];
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(6));
+    const pad = EdgeInsets.symmetric(horizontal: 16, vertical: 14);
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ElevatedButton.icon(
+          onPressed: _isGeneratingPdf
+              ? null
+              : () => _downloadResume('midnight', 'resume_angga.pdf'),
+          icon: _isGeneratingPdf
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white),
+                )
+              : const Icon(Icons.download, size: 18),
+          label: Text(_isGeneratingPdf ? "Preparing PDF..." : "Download CV"),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF2E7D32),
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: const Color(0xFF2E7D32).withOpacity(0.6),
+            disabledForegroundColor: Colors.white70,
+            padding: pad,
+            shape: shape,
+            textStyle: const TextStyle(
+                fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+        ),
+        PopupMenuButton<int>(
+          tooltip: "Other CV formats",
+          enabled: !_isGeneratingPdf,
+          color: const Color(0xFF282a36),
+          onSelected: (i) => _downloadResume(formats[i].$1, formats[i].$2),
+          itemBuilder: (_) => [
+            for (var i = 0; i < formats.length; i++)
+              PopupMenuItem<int>(
+                value: i,
+                child: Row(
+                  children: [
+                    Icon(formats[i].$4, size: 18, color: Colors.white70),
+                    const SizedBox(width: 10),
+                    Text(formats[i].$3,
+                        style: const TextStyle(color: Colors.white)),
+                  ],
+                ),
+              ),
+          ],
+          child: Container(
+            padding: pad,
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.white38),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text("Other formats",
+                    style: TextStyle(color: Colors.white, fontSize: 15)),
+                SizedBox(width: 6),
+                Icon(Icons.expand_more, color: Colors.white, size: 18),
+              ],
+            ),
+          ),
+        ),
+        TextButton.icon(
+          onPressed: () => _addWindow(5),
+          icon: const Icon(Icons.work_outline, size: 18),
+          label: const Text("Work experience"),
+          style: TextButton.styleFrom(
+            foregroundColor: const Color(0xFF8BE9FD),
+            padding: pad,
+            textStyle: const TextStyle(fontSize: 15),
+          ),
+        ),
+        TextButton.icon(
+          onPressed: _launchEmail,
+          icon: const Icon(Icons.mail_outline, size: 18),
+          label: const Text("Email me"),
+          style: TextButton.styleFrom(
+            foregroundColor: const Color(0xFF8BE9FD),
+            padding: pad,
+            textStyle: const TextStyle(fontSize: 15),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _termSkill(String name, Color color) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -1469,6 +1511,7 @@ class _HomePageState extends State<HomePage> {
       // Bring to front
       setState(() {
         final win = _openWindows.removeAt(existing);
+        win.isMinimized = false;
         _openWindows.add(win);
         _selectedIndex = index;
       });
@@ -1494,15 +1537,56 @@ class _HomePageState extends State<HomePage> {
       top = 100.h;
     }
 
+    final Size screen = MediaQuery.of(context).size;
     final win = WindowInstance(
       id: index,
       title: title,
-      position: Offset(left, top),
+      position: _clampWindowPosition(Offset(left, top), screen),
     );
 
     setState(() {
       _openWindows.add(win);
       _selectedIndex = index;
+    });
+  }
+
+  /// Size of a floating (not maximized) window, never larger than the screen.
+  Size _windowSize(Size screen) {
+    return Size(
+      min(1000.w, screen.width - 24).clamp(280.0, 4000.0).toDouble(),
+      min(650.h, screen.height - _windowTopInset - 24)
+          .clamp(240.0, 4000.0)
+          .toDouble(),
+    );
+  }
+
+  /// Space reserved at the top for the dock / status bar.
+  double get _windowTopInset => max(100.h, 64.0);
+
+  /// Keeps at least the title bar on screen so a window can always be grabbed.
+  Offset _clampWindowPosition(Offset pos, Size screen) {
+    final Size size = _windowSize(screen);
+    final double maxLeft = max(12.0, screen.width - size.width - 12);
+    final double maxTop = max(_windowTopInset, screen.height - 48);
+    return Offset(
+      pos.dx.clamp(12.0, maxLeft).toDouble(),
+      pos.dy.clamp(_windowTopInset, maxTop).toDouble(),
+    );
+  }
+
+  void _toggleMaximize(int index) {
+    final i = _openWindows.indexWhere((w) => w.id == index);
+    if (i == -1) return;
+    setState(() => _openWindows[i].isMaximized = !_openWindows[i].isMaximized);
+  }
+
+  void _minimizeWindow(int index) {
+    final i = _openWindows.indexWhere((w) => w.id == index);
+    if (i == -1) return;
+    setState(() {
+      _openWindows[i].isMinimized = true;
+      final visible = _openWindows.where((w) => !w.isMinimized);
+      _selectedIndex = visible.isNotEmpty ? visible.last.id : -1;
     });
   }
 
@@ -1591,12 +1675,21 @@ class _HomePageState extends State<HomePage> {
       return const SizedBox();
     }
 
+    final Size screen = MediaQuery.of(context).size;
+    // Small screens can't fit floating windows: show them full screen.
+    final bool forceFull = screen.width < 800;
+
     return Stack(
-      children: _openWindows.map((win) {
+      children: _openWindows.where((w) => !w.isMinimized).map((win) {
+        final bool full = forceFull || win.isMaximized;
+        final Size size = _windowSize(screen);
+        final Offset pos = _clampWindowPosition(win.position, screen);
         return Positioned(
           key: ValueKey("win_${win.id}"),
-          left: win.position.dx,
-          top: win.position.dy,
+          left: full ? 8 : pos.dx,
+          top: full ? _windowTopInset : pos.dy,
+          width: full ? screen.width - 16 : size.width,
+          height: full ? screen.height - _windowTopInset - 8 : size.height,
           child: GestureDetector(
             behavior: HitTestBehavior.translucent, // Allow taps to pass through to content
             onTap: () {
@@ -1612,9 +1705,13 @@ class _HomePageState extends State<HomePage> {
               title: win.title,
               child: _getContentForIndex(win.id),
               windowId: win.id,
+              isMaximized: full,
+              canResize: !forceFull,
               onDrag: (details) {
+                if (full) return;
                 setState(() {
-                  win.position += details;
+                  win.position =
+                      _clampWindowPosition(win.position + details, screen);
 
                   // --- Reactive Blocking Logic (Synced to Title Bar Drag) ---
                   final bool wasBlocked = _isVrmBlocked;
@@ -2218,7 +2315,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                       child: Text(
-                        "FULL STACK DEVELOPER // BACKEND FOCUSED",
+                        "TECH ENGINEER @ KYOU HOBBY SHOP",
                         style: GoogleFonts.vt323(
                           color: Colors.cyanAccent,
                           fontSize: 12.sp,
@@ -2368,7 +2465,7 @@ class _HomePageState extends State<HomePage> {
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: Text(
-                    "PASSIONATE FULL STACK DEVELOPER SPECIALIZING IN MOBILE & WEB ARCHITECTURE. CURRENTLY OPTIMIZING HIGH-PERFORMANCE BACKEND SYSTEMS.",
+                    "FULL STACK DEVELOPER, BACKEND FOCUSED. CURRENTLY BUILDING THE KYOU HOBBY SHOP APPS (ANDROID, IOS) AND THEIR GO / LARAVEL BACKEND.",
                     textAlign: TextAlign.center,
                     style: GoogleFonts.vt323(
                       color: Colors.blueGrey.shade300,
@@ -2493,175 +2590,214 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  /// Scaled font size with a readable floor, so text never shrinks below
+  /// [minPx] on small screens.
+  double _fs(double design, double minPx) => max(design.sp, minPx);
+
+  bool _isCurrentRole(WorkExperienceModel exp) =>
+      exp.period.contains("Present") || exp.period.contains("Currently");
+
   Widget _buildExperienceView() {
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 30.h),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
       physics: const BouncingScrollPhysics(),
-      child: Column(
-        children: [
-          Row(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 820),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(width: 4, height: 16, color: Colors.cyanAccent),
-              SizedBox(width: 10.w),
-              Text(
-                "ACTIVE_MISSIONS / WORK_HISTORY",
-                style: GoogleFonts.orbitron(
-                  color: Colors.white,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.5,
+              Row(
+                children: [
+                  Container(width: 4, height: 20, color: Colors.cyanAccent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      "WORK EXPERIENCE",
+                      style: GoogleFonts.orbitron(
+                        color: Colors.white,
+                        fontSize: _fs(18, 18),
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Padding(
+                padding: const EdgeInsets.only(left: 14),
+                child: Text(
+                  "${allWorkExperiences.length} roles, most recent first",
+                  style: const TextStyle(color: Colors.white60, fontSize: 14),
                 ),
               ),
+              const SizedBox(height: 32),
+              ...allWorkExperiences.map(_buildRetroExperienceCard),
             ],
           ),
-          SizedBox(height: 25.h),
-          ...allWorkExperiences.map((exp) {
-            return _buildRetroExperienceCard(exp);
-          }),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildRetroExperienceCard(WorkExperienceModel exp) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 35.h),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // 1. REAR SKEWED DECORATIVE PANEL (RED)
-          Positioned(
-            left: -10,
-            top: -10,
-            right: 10,
-            bottom: 10,
-            child: Transform(
-              transform: Matrix4.skewX(-0.1),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFF0000), // Persona RED
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.5),
-                      blurRadius: 10,
-                      offset: const Offset(4, 4),
-                    )
-                  ],
+    final bool current = _isCurrentRole(exp);
+    final Color accent =
+        current ? const Color(0xFF00E5FF) : const Color(0xFFFF2D2D);
+    final bodyStyle = GoogleFonts.jetBrainsMono(
+        color: const Color(0xFFE6E6E6), fontSize: _fs(14, 14), height: 1.5);
+    final metaStyle =
+        GoogleFonts.jetBrainsMono(color: Colors.white70, fontSize: _fs(13, 13));
+
+    return Semantics(
+      container: true,
+      label: "${exp.title} at ${exp.company}, ${exp.period}",
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 40, left: 10, right: 10),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Skewed accent panel behind the card (decoration only).
+            Positioned(
+              left: -8,
+              top: -8,
+              right: 8,
+              bottom: 8,
+              child: Transform(
+                transform: Matrix4.skewX(-0.06),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: accent,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.5),
+                        blurRadius: 10,
+                        offset: const Offset(4, 4),
+                      )
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          // 2. MAIN CONTENT PANEL (BLACK)
-          Transform(
-            transform: Matrix4.skewX(-0.1),
-            child: Container(
-              padding: EdgeInsets.zero,
-              decoration: const BoxDecoration(
-                color: Colors.black,
-              ),
+            // Content stays upright so it is easy to read.
+            Container(
+              width: double.infinity,
+              color: const Color(0xFF0B0B0F),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // HEADER STRIPE
                   Container(
-                    height: 40.h,
                     width: double.infinity,
                     color: Colors.white,
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
-                    child: Row(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 4,
                       children: [
                         Text(
-                          "MISSION_INTEL",
-                          style: GoogleFonts.vt323(
+                          current ? "CURRENT ROLE" : "PAST ROLE",
+                          style: GoogleFonts.jetBrainsMono(
                             color: Colors.black,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.bold,
+                            fontSize: _fs(12, 12),
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
                           ),
                         ),
-                        const Spacer(),
                         Text(
-                          exp.period.toUpperCase(),
-                          style: GoogleFonts.vt323(
-                            color: Colors.red,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.bold,
+                          exp.period,
+                          style: GoogleFonts.jetBrainsMono(
+                            color: current
+                                ? const Color(0xFF006978)
+                                : const Color(0xFFB00020),
+                            fontSize: _fs(13, 13),
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  // MAIN INFO
                   Padding(
-                    padding: EdgeInsets.all(20.w),
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          exp.title.toUpperCase(),
+                          exp.title,
                           style: GoogleFonts.orbitron(
                             color: Colors.white,
-                            fontSize: 18.sp,
+                            fontSize: _fs(20, 18),
                             fontWeight: FontWeight.w900,
-                            letterSpacing: 1.2,
+                            letterSpacing: 0.8,
                           ),
                         ),
-                        SizedBox(height: 5.h),
-                        Row(
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 16,
+                          runSpacing: 6,
                           children: [
-                            const Icon(Icons.location_on,
-                                color: Color(0xFFFF0000), size: 14),
-                            SizedBox(width: 5.w),
-                            Text(
-                              exp.company.toUpperCase(),
-                              style: GoogleFonts.vt323(
-                                color: Colors.grey,
-                                fontSize: 16.sp,
-                              ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.business, color: accent, size: 16),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(exp.company,
+                                      style: metaStyle.copyWith(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w600)),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.location_on_outlined,
+                                    color: Colors.white54, size: 16),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                    child: Text(exp.location, style: metaStyle)),
+                              ],
                             ),
                           ],
                         ),
-                        SizedBox(height: 20.h),
-                        // POINTS
+                        const SizedBox(height: 18),
                         ...exp.points.map((point) => Padding(
-                              padding: EdgeInsets.only(bottom: 8.h),
+                              padding: const EdgeInsets.only(bottom: 10),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(">",
-                                      style: TextStyle(
-                                          color: Color(0xFFFF0000),
+                                  Text(">",
+                                      style: bodyStyle.copyWith(
+                                          color: accent,
                                           fontWeight: FontWeight.bold)),
-                                  SizedBox(width: 8.w),
-                                  Expanded(
-                                    child: Text(
-                                      point,
-                                      style: GoogleFonts.vt323(
-                                          color: Colors.white, fontSize: 14.sp),
-                                    ),
-                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(child: Text(point, style: bodyStyle)),
                                 ],
                               ),
                             )),
-                        SizedBox(height: 15.h),
-                        // TECH CHIPS (RED OUTLINE)
+                        const SizedBox(height: 10),
                         Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
+                          spacing: 8,
+                          runSpacing: 8,
                           children: exp.techStack.map((tech) {
                             return Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 10.w, vertical: 4.h),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
                                 border:
-                                    Border.all(color: Colors.white, width: 1.5),
-                                color: Colors.transparent,
+                                    Border.all(color: Colors.white54, width: 1),
+                                color: Colors.white.withOpacity(0.04),
                               ),
                               child: Text(
-                                tech.toUpperCase(),
-                                style: GoogleFonts.vt323(
+                                tech,
+                                style: GoogleFonts.jetBrainsMono(
                                   color: Colors.white,
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: _fs(12, 12),
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             );
@@ -2673,53 +2809,35 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-          ),
-          // 3. OVERLAY BORDER STRIPE (PERSONA STYLE)
-          Positioned(
-            bottom: -5,
-            right: 20,
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
-              color: const Color(0xFFFF0000),
-              child: Text(
-                "ID: ${exp.company.substring(0, 3).toUpperCase()}_0${allWorkExperiences.indexOf(exp) + 1}",
-                style: GoogleFonts.vt323(
-                  color: Colors.white,
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-          // 4. THEFT MARK (COMPLETED STAMP)
-          Positioned(
-            top: -15,
-            right: -10,
-            child: Transform.rotate(
-              angle: -0.2,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: Colors.black, width: 2),
-                ),
-                child: Text(
-                  exp.period.contains("Present") ||
-                          exp.period.contains("Currently")
-                      ? "ACTIVE!"
-                      : "CLEARED!",
-                  style: GoogleFonts.blackOpsOne(
-                    color: exp.period.contains("Present") ||
-                            exp.period.contains("Currently")
-                        ? const Color(0xFF00FFFF) // Cyan/Blue for Active
-                        : const Color(0xFFFF0000), // Red for Cleared
-                    fontSize: 16.sp,
+            // Status stamp (decoration; the header already says it in text).
+            Positioned(
+              top: -16,
+              right: -6,
+              child: ExcludeSemantics(
+                child: Transform.rotate(
+                  angle: -0.15,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: Colors.black, width: 2),
+                    ),
+                    child: Text(
+                      current ? "ACTIVE!" : "CLEARED!",
+                      style: GoogleFonts.blackOpsOne(
+                        color: current
+                            ? const Color(0xFF00838F)
+                            : const Color(0xFFD50000),
+                        fontSize: _fs(16, 14),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -4278,6 +4396,67 @@ class _RockPaperScissorsState extends State<RockPaperScissors> {
                       label: "DUEL AGAIN",
                       color: Colors.purpleAccent),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A macOS-style window button with a real hit area, a tooltip, a hand
+/// cursor and an icon that appears on hover so its action is clear.
+class _WindowControl extends StatefulWidget {
+  final Color color;
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _WindowControl({
+    required this.color,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  State<_WindowControl> createState() => _WindowControlState();
+}
+
+class _WindowControlState extends State<_WindowControl> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: widget.tooltip,
+      waitDuration: const Duration(milliseconds: 400),
+      child: Semantics(
+        button: true,
+        label: widget.tooltip,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: SizedBox(
+              width: 32,
+              height: 40,
+              child: Center(
+                child: Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: widget.color,
+                    shape: BoxShape.circle,
+                  ),
+                  child: _hover
+                      ? Icon(widget.icon, size: 11, color: Colors.black87)
+                      : null,
+                ),
+              ),
             ),
           ),
         ),

@@ -28,7 +28,7 @@ const String resumeContext = """
   - Name: Angga Nugraha
   - Alias: Windstrom5
   - Location: Yogyakarta, Indonesia
-  - Role: Full Stack Developer (Backend Focused)
+  - Role: Tech Engineer at Kyou Hobby Shop (since Nov 2026); Full Stack Developer (Backend Focused)
   - Focus:
     - Backend Development (Laravel)
     - Android Development (Kotlin)
@@ -40,6 +40,11 @@ const String resumeContext = """
     - SDN 001 Sungai Kunjang
 
   - Professional Experience:
+    - Tech Engineer at Kyou Hobby Shop (Nov 2026 - Present, current job)
+      - Ships features and fixes for the Kyou Hobby Shop Android (Kotlin, Jetpack Compose) and iOS (Swift, SwiftUI) apps
+      - Builds backend services in Go and Laravel for orders, payments and transactional push notifications
+      - Improves internal team tools and dashboards used by operations and purchasing
+      - Takes work from ticket to merge request with automated tests and code review
     - Backend Programmer (Intern) at RSU Mitra Paramedika Yogyakarta (Oct 2025 - Apr 2026)
       - Developed the inpatient (rawat inap) module of the SIMRS using Laravel
       - Built backend features for patient records and hospitalization workflows

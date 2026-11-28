@@ -1,12 +1,55 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <base href="/" />
     <meta charset="UTF-8" />
-    <title>project_test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Angga Nugraha | Tech Engineer at Kyou Hobby Shop</title>
+    <meta
+      name="description"
+      content="Portfolio of Angga Nugraha (Windstrom5), Tech Engineer at Kyou Hobby Shop and full stack developer: Android, iOS, Go and Laravel. Projects, work experience, certificates and CV."
+    />
+    <meta name="theme-color" content="#282a36" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Angga Nugraha | Tech Engineer at Kyou Hobby Shop" />
+    <meta
+      property="og:description"
+      content="Full stack developer, backend focused. Projects, work experience, certificates and CV."
+    />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="manifest" href="manifest.json" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #282a36; }
+      #boot {
+        position: fixed; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 12px;
+        color: #f8f8f2; font: 15px/1.4 ui-monospace, Consolas, monospace;
+      }
+      #boot .bar { width: 160px; height: 3px; background: #44475a; overflow: hidden; }
+      #boot .bar::after {
+        content: ""; display: block; width: 40%; height: 100%; background: #50fa7b;
+        animation: boot 1.2s ease-in-out infinite;
+      }
+      @keyframes boot { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @media (prefers-reduced-motion: reduce) { #boot .bar::after { animation: none; width: 100%; } }
+    </style>
   </head>
 
   <body>
+    <div id="boot" role="status" aria-live="polite">
+      <span>Loading Angga's portfolio&hellip;</span>
+      <div class="bar"></div>
+    </div>
+    <noscript>
+      Angga Nugraha, Tech Engineer at Kyou Hobby Shop. This portfolio needs JavaScript.
+    </noscript>
+    <script>
+      // Hide the boot screen as soon as Flutter draws its first frame.
+      window.addEventListener("flutter-first-frame", function () {
+        var el = document.getElementById("boot");
+        if (el) el.remove();
+      });
+    </script>
     <script type="module" src="llm.js"></script>
     <script src="flutter_bootstrap.js"></script>
   </body>
