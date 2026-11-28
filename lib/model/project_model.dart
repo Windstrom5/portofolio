@@ -162,32 +162,6 @@ final List<ProjectModel> allProjects = [
     status: ProjectStatus.production,
   ),
   ProjectModel(
-    id: 'karaoke-app',
-    title: 'Karaoke AI',
-    shortDescription: 'Karaoke app with AI-based vocal separation and lyrics generation.',
-    description:
-        'A multiplatform karaoke app (Compose) that uses Python ML models (Demucs) to separate vocals from instrumentals and Whisper for automatic lyric generation. Currently in early development.',
-    iconUrl: 'https://cdn-icons-png.flaticon.com/512/3059/3059518.png',
-    bannerUrl:
-        'https://images.weserv.nl/?url=https://opengraph.githubassets.com/1/Windstrom5/portofolio',
-    screenshots: [],
-    version: '0.1.0-WIP',
-    rating: 4.7,
-    downloadSize: '50 MB',
-    techStack: [
-      'Compose Multiplatform',
-      'Python',
-      'Machine Learning',
-      'Audio Processing'
-    ],
-    completionDate: 'In Development',
-    repoUrl: null,
-    primaryLanguage: 'Kotlin',
-    platform: 'Multiplatform',
-    status: ProjectStatus.development,
-    estimatedCompletion: 'Q4 2025',
-  ),
-  ProjectModel(
     id: 'nihonGO',
     title: 'nihonGO',
     shortDescription: 'Android app showcasing Japanese tourism destinations.',

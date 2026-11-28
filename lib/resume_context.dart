@@ -112,13 +112,7 @@ const String resumeContext = """
     - Reference:
       https://github.com/Windstrom5/nihonGO
 
-  4. Karaoke App (Work In Progress)
-    - Multiplatform application (Compose)
-    - AI-powered vocal separation and lyrics generation
-    - Currently in early development/research phase
-    - NO public GitHub repository yet
-
-  5. Fatebound Quest (Work In Progress)
+  4. Fatebound Quest (Work In Progress)
     - Unreal Engine 5 Roguelike Game
     - Dynamic dice and tile-based systems
     - D&D inspired mechanics
